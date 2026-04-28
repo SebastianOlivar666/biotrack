@@ -1,11 +1,41 @@
-
-import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, Clock, Settings, Fingerprint } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, NavLink, Navigate } from 'react-router-dom';
+import { LayoutDashboard, Users, Clock, Settings as SettingsIcon, Fingerprint } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import Employees from './pages/Employees';
 import EmployeeDetails from './pages/EmployeeDetails';
+import Reports from './pages/Reports';
+import Settings from './pages/Settings';
+import Login from './pages/Login';
+import { auth } from './firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 
 function App() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="loading-container">
+        <div className="spinner"></div>
+        <p>Cargando BioTrack...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login />;
+  }
+
   return (
     <Router>
       <div className="app-container">
@@ -45,7 +75,7 @@ function App() {
               to="/settings" 
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
             >
-              <Settings size={20} />
+              <SettingsIcon size={20} />
               <span>Configuración</span>
             </NavLink>
           </nav>
@@ -57,19 +87,9 @@ function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/employees" element={<Employees />} />
             <Route path="/employee/:id" element={<EmployeeDetails />} />
-            {/* Rutas de placeholder */}
-            <Route path="/reports" element={
-              <div className="content-header">
-                <h1>Reportes</h1>
-                <p>Módulo en construcción...</p>
-              </div>
-            } />
-            <Route path="/settings" element={
-              <div className="content-header">
-                <h1>Configuración</h1>
-                <p>Configura tu base de datos Firebase aquí.</p>
-              </div>
-            } />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
       </div>

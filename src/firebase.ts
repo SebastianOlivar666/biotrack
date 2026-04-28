@@ -3,6 +3,7 @@ import {
   getFirestore, collection, onSnapshot, doc, 
   addDoc, query, orderBy, updateDoc
 } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: "AIzaSyAxE2mqwcQ7eEE87P-q4pnzW8p4DoSepBs",
@@ -15,6 +16,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);
 
 // Tipos
 export interface Employee {
